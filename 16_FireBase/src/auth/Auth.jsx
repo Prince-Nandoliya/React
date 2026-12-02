@@ -3,16 +3,19 @@ import {
   signInWithEmailAndPassword,
 } from "firebase/auth";
 import React, { useState } from "react";
+import { auth } from "../config/FireBase";
 
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
-  const [input, setInput] = useState({
+  const [authData, setAuthdata] = useState({
     Email: "",
     Password: "",
   });
 
+  const [user, setUser] = useState("");
+
   const handlechange = (feild, e) => {
-    setInput((prev) => {
+    setAuthdata((prev) => {
       return {
         ...prev,
         [feild]: e.target.value,
@@ -23,26 +26,49 @@ const Auth = () => {
   const handlesubmit = async (e) => {
     e.preventDefault();
 
-    console.log(input);
+    try {
+      if (isLogin) {
+        const result = await signInWithEmailAndPassword(
+          auth,
+          authData.Email,
+          authData.Password,
+        );
+
+        setUser(result.user.email);
+      } else {
+        const result = await createUserWithEmailAndPassword(
+          auth,
+          authData.Email,
+          authData.Password,
+        );
+
+        setUser(result.user.email);
+      }
+    } catch (error) {
+      console.log("Error Code:", error.code);
+      console.log("Error Message:", error.message);
+    }
+
+    console.log(authData);
   };
 
   return (
     <>
-      <h1>{isLogin ? "Sing up" : "login"}</h1>
+      <h1>{isLogin ? "Login" : "Sign Up"}</h1>
       <div className="container">
         <form action="" onSubmit={handlesubmit}>
           <input
-            type="Email"
+            type="email"
             placeholder="Enter Email"
-            value={input.Email}
+            value={authData.Email}
             onChange={(e) => handlechange("Email", e)}
           />
           <br />
           <br />
           <input
-            type="number"
+            type="password"
             placeholder="Enter Password"
-            value={input.Password}
+            value={authData.Password}
             onChange={(e) => handlechange("Password", e)}
           />
           <br />
@@ -50,10 +76,12 @@ const Auth = () => {
           <button>{isLogin ? "Login" : "SingUp"}</button>
           <br />
           <br />
-          <button onClick={() => setIsLogin(!isLogin)}>
+          <button type="button" onClick={() => setIsLogin(!isLogin)}>
             {isLogin ? "new user? SingUp" : "Alredy User ? Login"}
           </button>
         </form>
+
+        {user && <h3>WelCome :- {user}</h3>}
       </div>
     </>
   );
