@@ -1,9 +1,12 @@
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
+  signInWithPopup,
+  GoogleAuthProvider,
 } from "firebase/auth";
 import React, { useState } from "react";
 import { auth } from "../config/FireBase";
+const GoogleProvider = new GoogleAuthProvider();
 
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
@@ -51,6 +54,14 @@ const Auth = () => {
 
     console.log(authData);
   };
+  const handleGoogleLogin = async () => {
+    try {
+      const result = await signInWithPopup(auth, GoogleProvider);
+      setUser(result.user.email);
+    } catch (error) {
+      console.log("google login error", error.message);
+    }
+  };
 
   return (
     <>
@@ -78,6 +89,10 @@ const Auth = () => {
           <br />
           <button type="button" onClick={() => setIsLogin(!isLogin)}>
             {isLogin ? "new user? SingUp" : "Alredy User ? Login"}
+          </button>
+
+          <button type="button" onClick={handleGoogleLogin}>
+            Login with google
           </button>
         </form>
 
