@@ -1,4 +1,3 @@
-
 import React from "react";
 import Carousel from "react-bootstrap/Carousel";
 
@@ -6,25 +5,26 @@ const Home = () => {
   return (
     <>
       <Carousel>
-        <Carousel.Item>
-          <img
-            className="d-block w-100"
-            src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0ZAA0gEOKUGXfHzcELecuY0xX0f0sLhSF-qomH0IEsg&s"
-            alt="First slide"
-            style={{ height: "600px", objectFit: "cover" }}
-          />
+        <Carousel.Item style={{ height: "95vh" }}>
+          <video
+            autoPlay
+            muted
+            loop
+            src="https://www.pexels.com/download/video/5735794/"
+            style={{ objectFit: "cover", height: "100%", width: "100%" }}
+          ></video>
+
           <Carousel.Caption>
             <h3>First slide label</h3>
             <p>Explore beautiful mountains.</p>
           </Carousel.Caption>
         </Carousel.Item>
 
-        <Carousel.Item>
+        <Carousel.Item style={{ heightL: "95vh" }}>
           <img
-            className="d-block w-100"
-            src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee"
+            src="https://images.pexels.com/photos/459225/pexels-photo-459225.jpeg"
             alt="Second slide"
-            style={{ height: "600px", objectFit: "cover" }}
+            style={{ height: "100%", objectFit: "cover", width: "100%" }}
           />
           <Carousel.Caption>
             <h3>Second slide label</h3>

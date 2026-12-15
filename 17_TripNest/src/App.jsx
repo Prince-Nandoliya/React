@@ -1,7 +1,9 @@
 import React from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import MainLayout from "./routes/MainLayout";
-import Home from "./components/Home";
+import Home from "./components/pages/Home";
+import Trips from "./components/pages/Trips";
+import TripsDetails from "./components/pages/TripsDetails";
 
 const App = () => {
   const router = createBrowserRouter([
@@ -12,6 +14,14 @@ const App = () => {
         {
           index: true,
           element: <Home />,
+        },
+        {
+          path: "Trips",
+          element: <Trips />,
+        },
+        {
+          path: "/trips/:id",
+          element: <TripsDetails />,
         },
       ],
     },
