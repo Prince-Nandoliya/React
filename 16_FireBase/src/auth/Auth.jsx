@@ -65,8 +65,9 @@ const Auth = () => {
 
   return (
     <>
-      <h1>{isLogin ? "Login" : "Sign Up"}</h1>
-      <div className="container">
+      <div className="card mx-auto w-25 d-flex text-center">
+        <h1>{isLogin ? "Login" : "Sign Up"}</h1>
+
         <form action="" onSubmit={handlesubmit}>
           <input
             type="email"
@@ -84,14 +85,15 @@ const Auth = () => {
           />
           <br />
           <br />
-          <button>{isLogin ? "Login" : "SingUp"}</button>
+          <button className="btn btn-warning rounded-4">{isLogin ? "Login" : "SingUp"}</button>
           <br />
           <br />
-          <button type="button" onClick={() => setIsLogin(!isLogin)}>
+          <button className="btn btn-success rounded-4" type="button" onClick={() => setIsLogin(!isLogin)}>
             {isLogin ? "new user? SingUp" : "Alredy User ? Login"}
           </button>
+          <br /><br />
 
-          <button type="button" onClick={handleGoogleLogin}>
+          <button className="btn btn-primary rounded-4" type="button" onClick={handleGoogleLogin}>
             Login with google
           </button>
         </form>
