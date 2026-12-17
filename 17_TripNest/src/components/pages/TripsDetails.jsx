@@ -1,7 +1,21 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { getTripById } from "../api/Trips";
-import { Card, Container, Row, Col, Image, Badge,ListGroup, ListGroupItem } from "react-bootstrap";
+import {
+  Card,
+  Container,
+  Row,
+  Col,
+  Image,
+  Badge,
+  ListGroup,
+  ListGroupItem,
+  Accordion,
+  Button,
+} from "react-bootstrap";
+
+import { GiCheckMark } from "react-icons/gi";
+import { RxCross1 } from "react-icons/rx";
 
 const TripsDetails = () => {
   const { id } = useParams();
@@ -28,12 +42,19 @@ const TripsDetails = () => {
   }, [id]);
 
   if (!trip) {
-    return <h4 className="text-center mt-5">Loading...</h4>;
+    return <h4 className="text-center mt-5">No Trip Found</h4>;
   }
 
   return (
     <>
       <Container>
+        <Button
+          className="mt-3 mb-5 w-15"
+          variant="outline-secondary"
+          onClick={() => navigate(-1)}
+        >
+          Back to trips
+        </Button>
         <Row>
           <Col md={8}>
             <Card className="rounded-5">
@@ -78,19 +99,86 @@ const TripsDetails = () => {
               <Badge bg="warning">{trip.difficulty}</Badge>
             </div>
 
-            <Card className="mt-4 p-4">
-              <h4>Overview</h4>
+            <Card className="mt-4 p-4 shadow-lg rounded-5">
+              <h4 style={{ color: "#12304A" }}>Overview</h4>
               <h5>{trip.overview}</h5>
             </Card>
 
-            <Card className="mt-4 p-4">
-              <h4>Highlights</h4>
+            <Card className="mt-4 p-4 shadow-lg rounded-5">
+              <h4 style={{ color: "#12304A" }}>Highlights</h4>
 
               <ListGroup>
-                {trip.highlights.map((t)=>{
-                  return <ListGroupItem>{t}</ListGroupItem>
+                {trip.highlights.map((t) => {
+                  return <ListGroupItem>{t}</ListGroupItem>;
                 })}
               </ListGroup>
+            </Card>
+
+            <Card className="mt-4 p-4 shadow-lg rounded-5">
+              <h4 style={{ color: "#12304A" }}>itinerary</h4>
+
+              <Accordion flush>
+                {trip.itinerary.map((t, index) => {
+                  return (
+                    <Accordion.Item eventKey={index} key={index}>
+                      <Accordion.Header>
+                        Day-{index + 1} - {t.title}
+                      </Accordion.Header>
+                      <Accordion.Body>{t.description}</Accordion.Body>
+                    </Accordion.Item>
+                  );
+                })}
+              </Accordion>
+            </Card>
+            <Row className="mt-3 p-4">
+              <Col lg={6}>
+                <Card>
+                  <h6>
+                    {" "}
+                    <GiCheckMark color="green" size={20} />
+                    inclusions
+                  </h6>
+                  <ListGroup className="shadow-lg rounded-5">
+                    {trip.inclusions.map((t) => {
+                      return <ListGroup.Item>{t}</ListGroup.Item>;
+                    })}
+                  </ListGroup>
+                </Card>
+              </Col>
+              <Col lg={6}>
+                <Card>
+                  <h6>
+                    {" "}
+                    <RxCross1 color="red" size={20} />
+                    exclusions
+                  </h6>
+                  <ListGroup className="shadow-lg rounded-5">
+                    {trip.exclusions.map((t) => {
+                      return <ListGroup.Item>{t}</ListGroup.Item>;
+                    })}
+                  </ListGroup>
+                </Card>
+              </Col>
+            </Row>
+
+            <Card className="mt-3 p-3 shadow-lg rounded-5">
+              <h5 style={{ color: "#12304A" }}>Best time to visit</h5>
+              <h6>{trip.bestTimeToVisit}</h6>
+            </Card>
+          </Col>
+
+          <Col lg={4}>
+            <Card
+              className="mt-4 p-4 shadow-lg sticky-top rounded-5"
+              style={{ top: "80px" }}
+            >
+              <h3 style={{ color: "#12304A" }}>₹{trip.price}</h3>
+
+              <h4>{trip.duration}</h4>
+              <div className="d-grid gap-2">
+                <Button variant="outline-success">Book Now</Button>
+                <Button variant="outline-primary">Inquiry Now</Button>
+              </div>
             </Card>
           </Col>
         </Row>

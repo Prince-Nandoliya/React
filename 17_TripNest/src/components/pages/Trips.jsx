@@ -64,12 +64,12 @@ const Trips = () => {
                     {t.overview}
                   </Card.Text>
 
-                  <h5 className="text-primary">
+                  <h5  style={{ color: "#12304A" }}>
                     ₹{t.price}
                   </h5>
 
                   <Button
-                    variant="primary"
+                    variant="outline-primary"
                     className="mt-auto rounded-4"
                     onClick={() => navigate(`/trips/${t._id}`)}
                   >

@@ -20,7 +20,7 @@ const Home = () => {
           </Carousel.Caption>
         </Carousel.Item>
 
-        <Carousel.Item style={{ heightL: "95vh" }}>
+        <Carousel.Item style={{ height: "95vh" }}>
           <img
             src="https://images.pexels.com/photos/459225/pexels-photo-459225.jpeg"
             alt="Second slide"
@@ -32,12 +32,12 @@ const Home = () => {
           </Carousel.Caption>
         </Carousel.Item>
 
-        <Carousel.Item>
+        <Carousel.Item style={{ height: "95vh" }}>
           <img
             className="d-block w-100"
-            src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e"
+            src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSWK1SLXNFDq-dihuPhJRz4ouXsjSS47ZI0HbQBY2GpV8sEylIl7XCgNxA&s=10"
             alt="Third slide"
-            style={{ height: "600px", objectFit: "cover" }}
+            style={{ height: "100%", objectFit: "cover", width:"100%" }}
           />
           <Carousel.Caption>
             <h3>Third slide label</h3>
