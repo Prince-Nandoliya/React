@@ -176,7 +176,12 @@ const TripsDetails = () => {
 
               <h4>{trip.duration}</h4>
               <div className="d-grid gap-2">
-                <Button variant="outline-success">Book Now</Button>
+                <Button
+                  variant="outline-success"
+                  onClick={() => navigate(`/Booking/${id}`)}
+                >
+                  Book Now
+                </Button>
                 <Button variant="outline-primary">Inquiry Now</Button>
               </div>
             </Card>

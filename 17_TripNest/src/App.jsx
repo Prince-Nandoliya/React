@@ -5,6 +5,7 @@ import Home from "./components/pages/Home";
 import Trips from "./components/pages/Trips";
 import TripsDetails from "./components/pages/TripsDetails";
 import Login from "./components/pages/Login";
+import Booking from "./components/pages/Booking";
 
 const App = () => {
   const router = createBrowserRouter([
@@ -27,6 +28,10 @@ const App = () => {
         {
           path: "login",
           element: <Login />,
+        },
+        {
+          path: "Booking/:id",
+          element: <Booking />,
         },
       ],
     },
