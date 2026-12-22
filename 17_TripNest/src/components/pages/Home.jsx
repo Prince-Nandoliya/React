@@ -22,7 +22,7 @@ const Home = () => {
 
         <Carousel.Item style={{ height: "95vh" }}>
           <img
-            src="https://images.pexels.com/photos/459225/pexels-photo-459225.jpeg"
+            src="https://c4.wallpaperflare.com/wallpaper/889/530/404/water-landscape-sky-travel-wallpaper-preview.jpg"
             alt="Second slide"
             style={{ height: "100%", objectFit: "cover", width: "100%" }}
           />
@@ -34,10 +34,10 @@ const Home = () => {
 
         <Carousel.Item style={{ height: "95vh" }}>
           <img
-            className="d-block w-100"
-            src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSWK1SLXNFDq-dihuPhJRz4ouXsjSS47ZI0HbQBY2GpV8sEylIl7XCgNxA&s=10"
+            className="d-block w-100 rotate-img"
+            src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTEA-lo8eRIR0-DADSx8uJZk-heTX9Gh4b8aJBR64Z8A5zSAJBpDlUvj7Y&s=10"
             alt="Third slide"
-            style={{ height: "100%", objectFit: "cover", width:"100%" }}
+            style={{ height: "100%", objectFit: "cover", width: "100%" }}
           />
           <Carousel.Caption>
             <h3>Third slide label</h3>

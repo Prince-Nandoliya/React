@@ -49,7 +49,7 @@ const TripsDetails = () => {
     <>
       <Container>
         <Button
-          className="mt-3 mb-5 w-15"
+          className=" mt-3 mb-3 w-15"
           variant="outline-secondary"
           onClick={() => navigate(-1)}
         >
@@ -108,8 +108,8 @@ const TripsDetails = () => {
               <h4 style={{ color: "#12304A" }}>Highlights</h4>
 
               <ListGroup>
-                {trip.highlights.map((t) => {
-                  return <ListGroupItem>{t}</ListGroupItem>;
+                {trip.highlights.map((t, index) => {
+                  return <ListGroupItem key={index}>{t}</ListGroupItem>;
                 })}
               </ListGroup>
             </Card>
@@ -139,8 +139,8 @@ const TripsDetails = () => {
                     inclusions
                   </h6>
                   <ListGroup className="shadow-lg rounded-5">
-                    {trip.inclusions.map((t) => {
-                      return <ListGroup.Item>{t}</ListGroup.Item>;
+                    {trip.inclusions.map((t, index) => {
+                      return <ListGroup.Item key={index}>{t}</ListGroup.Item>;
                     })}
                   </ListGroup>
                 </Card>
@@ -153,8 +153,8 @@ const TripsDetails = () => {
                     exclusions
                   </h6>
                   <ListGroup className="shadow-lg rounded-5">
-                    {trip.exclusions.map((t) => {
-                      return <ListGroup.Item>{t}</ListGroup.Item>;
+                    {trip.exclusions.map((t, index) => {
+                      return <ListGroup.Item key={index}>{t}</ListGroup.Item>;
                     })}
                   </ListGroup>
                 </Card>
