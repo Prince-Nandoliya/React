@@ -1,143 +1,104 @@
-
-import React from "react";
 import { Container, Row, Col, Button } from "react-bootstrap";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useRouteError } from "react-router-dom";
+import { FaCompass, FaArrowLeft, FaHouse, FaGlobe } from "react-icons/fa6";
 
 const ErrorPage = () => {
   const navigate = useNavigate();
+  const routeError = useRouteError();
+
+  const is404 = !routeError || routeError?.status === 404;
 
   return (
     <Container
       fluid
-      className="min-vh-100 d-flex align-items-center justify-content-center overflow-hidden"
+      className="min-vh-100 d-flex align-items-center justify-content-center py-5 px-3"
       style={{
-        background: "radial-gradient(circle at 50% 40%, #243653, #080d19 75%)",
-        color: "#fff"
+        background:
+          "radial-gradient(circle at 60% 35%, #1d3254 0%, #0b1628 72%)",
+        color: "#ffffff",
       }}
     >
       <Container>
-        <Row className="align-items-center justify-content-center">
+        <Row className="align-items-center justify-content-center g-5">
+          <Col lg={6} className="text-center text-lg-start tn-fade-up">
+            <div className="d-inline-flex align-items-center gap-2 mb-4">
+              <span className="tn-brand-mark">
+                <FaCompass size={18} />
+              </span>
+              <span
+                className="font-display fw-bold fs-4 text-white"
+                style={{ letterSpacing: "0.06em" }}
+              >
+                Trip<span className="text-gold-light">Nest</span>
+              </span>
+            </div>
 
-          {/* Left Content */}
-          <Col lg={6} className="text-center text-lg-start">
+            <div className="mb-3">
+              <span className="tn-eyebrow-pill">
+                {is404 ? "404 — Destination Not Found" : "Unexpected Detour"}
+              </span>
+            </div>
 
-            <h4
-              className="fw-bold mb-5"
-              style={{ color: "#d6b36a", letterSpacing: "5px" }}
-            >
-              ✦ TRIPNEST
-            </h4>
-
-            <span
-              className="badge rounded-pill px-3 py-2 mb-3"
-              style={{
-                background: "rgba(214,179,106,0.15)",
-                color: "#e4c47e"
-              }}
-            >
-              404 — DESTINATION NOT FOUND
-            </span>
-
-            <h1
-              className="fw-bold display-1"
-              style={{
-                color: "#e5c27c",
-                textShadow: "0 8px 35px rgba(229,194,124,0.3)"
-              }}
-            >
-              OOPS!
+            <h1 className="font-display fw-bold display-3 text-gold-light mb-3">
+              {is404 ? "Lost Off the Map?" : "Journey Interrupted"}
             </h1>
 
-            <h2 className="fw-semibold mb-3">
-              You've Lost Your Way.
-            </h2>
-
             <p
-              className="text-white-50 mb-4"
-              style={{ lineHeight: "2" }}
+              className="text-white-50 fs-5 mb-4 mx-auto mx-lg-0"
+              style={{ maxWidth: "480px", lineHeight: 1.75 }}
             >
-              Even the best explorers sometimes take a wrong turn.
-              The page you're looking for has disappeared
-              into the unknown.
+              {is404
+                ? "Even seasoned travelers occasionally take a scenic detour. The destination you are looking for has moved or no longer exists."
+                : routeError?.statusText ||
+                  routeError?.message ||
+                  "Something unexpected happened while loading this page. Please return home and try again."}
             </p>
 
             <div className="d-flex gap-3 flex-wrap justify-content-center justify-content-lg-start">
-
               <Button
                 onClick={() => navigate("/")}
-                className="rounded-pill px-4 py-3 fw-semibold border-0"
-                style={{
-                  background: "linear-gradient(135deg,#f1d18c,#b68b45)",
-                  color: "#101827"
-                }}
+                className="btn-tn-gold rounded-pill px-4 py-3 d-inline-flex align-items-center gap-2"
               >
-                ✈ Back to Home
+                <FaHouse />
+                Back to Home
               </Button>
 
               <Button
-                variant="outline-light"
-                className="rounded-pill px-4 py-3"
-                onClick={() => navigate(-1)}
+                onClick={() => navigate("/Trips")}
+                className="btn-tn-glass rounded-pill px-4 py-3"
               >
-                Go Back
+                Explore Trips
               </Button>
 
+              <Button
+                variant="link"
+                className="text-white-50 text-decoration-none px-3 py-3 d-inline-flex align-items-center gap-2"
+                onClick={() => navigate(-1)}
+              >
+                <FaArrowLeft />
+                Go Back
+              </Button>
             </div>
-
-            <p className="small text-white-50 mt-5">
-              © 2026 TripNest. Explore Beyond Limits.
-            </p>
-
           </Col>
 
-          {/* Right Illustration */}
-          <Col lg={6} className="text-center mt-5 mt-lg-0">
-
-            <div
-              className="rounded-circle d-flex align-items-center justify-content-center mx-auto"
-              style={{
-                width: "min(75vw, 390px)",
-                height: "min(75vw, 390px)",
-                background: "radial-gradient(circle, #314a6a, #111b2d 65%, #080d19)",
-                border: "1px solid rgba(229,194,124,0.4)",
-                boxShadow: "0 0 80px rgba(214,179,106,0.15), inset 0 0 50px rgba(214,179,106,0.1)"
-              }}
-            >
-              <div>
-                <div
-                  style={{
-                    fontSize: "120px",
-                    filter: "drop-shadow(0 15px 20px rgba(0,0,0,0.5))"
-                  }}
-                >
-                  🌍
-                </div>
-
-                <div
-                  className="display-4 fw-bold"
-                  style={{ color: "#e5c27c" }}
-                >
-                  404
-                </div>
-
-                <div style={{ color: "#c5b48e" }}>
-                  Journey Interrupted
-                </div>
-
-                <div className="mt-3 fs-2">
-                  ✈️
-                </div>
+          <Col lg={5} className="text-center">
+            <div className="tn-error-emblem d-flex flex-column align-items-center justify-content-center mx-auto p-4">
+              <FaGlobe
+                className="text-sky-bright mb-3"
+                size={84}
+                aria-hidden="true"
+                style={{ opacity: 0.9 }}
+              />
+              <div className="font-display display-2 fw-bold text-gold-light lh-1">
+                {is404 ? "404" : "!"}
               </div>
-
+              <p
+                className="mt-3 mb-0 small text-uppercase text-white-50"
+                style={{ letterSpacing: "0.22em" }}
+              >
+                Your Next Adventure Awaits
+              </p>
             </div>
-
-            <p
-              className="mt-4 small"
-              style={{ color: "#d6b36a", letterSpacing: "3px" }}
-            >
-              YOUR NEXT ADVENTURE AWAITS
-            </p>
-
           </Col>
         </Row>
       </Container>
@@ -145,4 +106,4 @@ const ErrorPage = () => {
   );
 };
 
-export default ErrorPage
+export default ErrorPage;

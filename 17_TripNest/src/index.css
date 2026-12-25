@@ -1,0 +1,767 @@
+/* ==========================================================
+   TripNest — Luxury Travel Design System
+   Minimal, organized custom styles layered on Bootstrap 5
+   Palette: Deep Navy, Crisp White, Sky Blue, Subtle Gold
+   ========================================================== */
+
+:root {
+  --tn-navy: #0b1628;
+  --tn-navy-soft: #13233d;
+  --tn-navy-elevated: #192d4d;
+  --tn-sky: #38bdf8;
+  --tn-sky-dark: #0284c7;
+  --tn-gold: #d4af63;
+  --tn-gold-light: #ebd299;
+  --tn-gold-dark: #b68b40;
+  --tn-surface: #ffffff;
+  --tn-bg: #f6f8fb;
+  --tn-text: #10203a;
+  --tn-muted: #5b6b82;
+  --tn-border: #e2e8f0;
+  --tn-radius-lg: 1.25rem;
+  --tn-radius-xl: 1.5rem;
+  --tn-shadow-sm: 0 4px 20px rgba(11, 22, 40, 0.06);
+  --tn-shadow-md: 0 12px 36px rgba(11, 22, 40, 0.1);
+  --tn-shadow-lg: 0 24px 60px rgba(11, 22, 40, 0.16);
+  --tn-font-display: "Playfair Display", Georgia, serif;
+  --tn-font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* Base Typography & Theme */
+html {
+  scroll-behavior: smooth;
+  color-scheme: light;
+}
+
+body {
+  font-family: var(--tn-font-sans);
+  color: var(--tn-text);
+  background-color: var(--tn-bg);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+.font-display {
+  font-family: var(--tn-font-display);
+}
+
+.text-navy {
+  color: var(--tn-navy) !important;
+}
+
+.text-gold {
+  color: var(--tn-gold) !important;
+}
+
+.text-gold-light {
+  color: var(--tn-gold-light) !important;
+}
+
+.text-sky {
+  color: var(--tn-sky-dark) !important;
+}
+
+.text-sky-bright {
+  color: var(--tn-sky) !important;
+}
+
+.text-tn-muted {
+  color: var(--tn-muted) !important;
+}
+
+.bg-navy {
+  background-color: var(--tn-navy) !important;
+}
+
+.bg-navy-soft {
+  background-color: var(--tn-navy-soft) !important;
+}
+
+.bg-tn-light {
+  background-color: var(--tn-bg) !important;
+}
+
+/* Eyebrow Labels */
+.tn-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--tn-gold-dark);
+}
+
+.tn-eyebrow--light {
+  color: var(--tn-gold-light);
+}
+
+.tn-eyebrow-pill {
+  background: rgba(212, 175, 99, 0.16);
+  border: 1px solid rgba(235, 210, 153, 0.35);
+  color: var(--tn-gold-light);
+  border-radius: 999px;
+  padding: 0.45rem 1rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Luxury Buttons */
+.btn-tn-gold {
+  background: linear-gradient(135deg, var(--tn-gold-light) 0%, var(--tn-gold) 55%, var(--tn-gold-dark) 100%);
+  color: var(--tn-navy) !important;
+  border: 0;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  box-shadow: 0 8px 24px rgba(182, 139, 64, 0.3);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+}
+
+.btn-tn-gold:hover,
+.btn-tn-gold:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(182, 139, 64, 0.42);
+  filter: brightness(1.04);
+  color: var(--tn-navy) !important;
+}
+
+.btn-tn-navy {
+  background-color: var(--tn-navy);
+  color: #ffffff !important;
+  border: 1px solid var(--tn-navy);
+  font-weight: 600;
+  transition: background-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.btn-tn-navy:hover,
+.btn-tn-navy:focus-visible {
+  background-color: var(--tn-navy-elevated);
+  border-color: var(--tn-navy-elevated);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(11, 22, 40, 0.2);
+}
+
+.btn-tn-glass {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(8px);
+  font-weight: 600;
+  transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+.btn-tn-glass:hover,
+.btn-tn-glass:focus-visible {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.65);
+  transform: translateY(-2px);
+}
+
+/* Focus Indicators */
+:is(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--tn-sky);
+  outline-offset: 2px;
+}
+
+/* Sticky Navbar */
+.tn-navbar {
+  transition: background-color 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  padding-block: 0.9rem;
+}
+
+.tn-navbar--transparent {
+  background: linear-gradient(180deg, rgba(11, 22, 40, 0.72) 0%, rgba(11, 22, 40, 0) 100%);
+  border-bottom: 1px solid transparent;
+}
+
+.tn-navbar--solid {
+  background-color: rgba(11, 22, 40, 0.94);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(212, 175, 99, 0.22);
+  box-shadow: 0 10px 30px rgba(6, 12, 24, 0.25);
+}
+
+.tn-nav-link {
+  color: rgba(255, 255, 255, 0.86) !important;
+  font-weight: 500;
+  font-size: 0.95rem;
+  position: relative;
+  padding-inline: 0.85rem !important;
+  transition: color 0.2s ease;
+}
+
+.tn-nav-link:hover,
+.tn-nav-link.active {
+  color: var(--tn-gold-light) !important;
+}
+
+.tn-nav-link.active::after {
+  content: "";
+  position: absolute;
+  left: 0.85rem;
+  right: 0.85rem;
+  bottom: 0.1rem;
+  height: 2px;
+  background: var(--tn-gold);
+  border-radius: 2px;
+}
+
+.tn-brand-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(212, 175, 99, 0.25), rgba(56, 189, 248, 0.2));
+  border: 1px solid rgba(235, 210, 153, 0.45);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--tn-gold-light);
+}
+
+@media (max-width: 991.98px) {
+  .tn-navbar .navbar-collapse {
+    background-color: var(--tn-navy-soft);
+    border: 1px solid rgba(212, 175, 99, 0.2);
+    border-radius: 1rem;
+    padding: 1rem 1.25rem;
+    margin-top: 0.75rem;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  }
+  .tn-nav-link.active::after {
+    display: none;
+  }
+}
+
+/* Hero Section */
+.tn-hero {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  background-color: var(--tn-navy);
+  overflow: hidden;
+  padding-top: 6rem;
+  padding-bottom: 4.5rem;
+}
+
+.tn-hero__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  z-index: 0;
+}
+
+.tn-hero__overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(110deg, rgba(11, 22, 40, 0.9) 0%, rgba(11, 22, 40, 0.62) 52%, rgba(11, 22, 40, 0.38) 100%),
+    linear-gradient(180deg, rgba(11, 22, 40, 0.4) 0%, rgba(11, 22, 40, 0.15) 55%, rgba(11, 22, 40, 0.85) 100%);
+  z-index: 1;
+}
+
+.tn-hero__content {
+  position: relative;
+  z-index: 2;
+}
+
+/* Search Bar Card */
+.tn-search-card {
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(18px);
+  border-radius: var(--tn-radius-xl);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 28px 65px rgba(4, 10, 22, 0.38);
+}
+
+.tn-search-divider {
+  border-right: 1px solid var(--tn-border);
+}
+
+@media (max-width: 991.98px) {
+  .tn-search-divider {
+    border-right: 0;
+    border-bottom: 1px solid var(--tn-border);
+  }
+}
+
+/* Page Banner (Trips, Booking, My Bookings) */
+.tn-page-hero {
+  background:
+    radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.2), transparent 45%),
+    radial-gradient(circle at 12% 85%, rgba(212, 175, 99, 0.16), transparent 45%),
+    linear-gradient(135deg, var(--tn-navy) 0%, var(--tn-navy-soft) 100%);
+  color: #ffffff;
+  padding-top: 7.25rem;
+  padding-bottom: 3.75rem;
+  border-bottom: 1px solid rgba(212, 175, 99, 0.18);
+}
+
+/* Trip Cards */
+.tn-trip-card {
+  background-color: var(--tn-surface);
+  border: 1px solid rgba(16, 32, 58, 0.07);
+  border-radius: var(--tn-radius-lg);
+  overflow: hidden;
+  box-shadow: var(--tn-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  position: relative;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.3s ease;
+}
+
+.tn-trip-card:has(a.tn-card-link):hover,
+.tn-trip-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--tn-shadow-lg);
+  border-color: rgba(212, 175, 99, 0.4);
+}
+
+.tn-trip-card:has(a.tn-card-link:focus-visible) {
+  outline: 2px solid var(--tn-sky);
+  outline-offset: 3px;
+}
+
+.tn-trip-card__media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background-color: var(--tn-navy-soft);
+}
+
+.tn-trip-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tn-trip-card:hover .tn-trip-card__img {
+  transform: scale(1.06);
+}
+
+.tn-trip-card__badge-top {
+  position: absolute;
+  top: 0.9rem;
+  left: 0.9rem;
+  right: 0.9rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.tn-glass-badge {
+  background: rgba(11, 22, 40, 0.68);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.tn-card-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.tn-card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.tn-card-link:focus-visible {
+  outline: none;
+}
+
+.tn-trip-card a:not(.tn-card-link),
+.tn-trip-card button {
+  position: relative;
+  z-index: 1;
+}
+
+.tn-line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Destination Cards */
+.tn-dest-card {
+  position: relative;
+  border-radius: var(--tn-radius-lg);
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  display: block;
+  text-decoration: none;
+  background-color: var(--tn-navy);
+  box-shadow: var(--tn-shadow-md);
+}
+
+.tn-dest-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tn-dest-card:hover img {
+  transform: scale(1.08);
+}
+
+.tn-dest-card__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(11, 22, 40, 0.08) 35%, rgba(11, 22, 40, 0.88) 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 1.5rem;
+  color: #ffffff;
+  transition: background 0.3s ease;
+}
+
+.tn-dest-card:hover .tn-dest-card__overlay {
+  background: linear-gradient(180deg, rgba(11, 22, 40, 0.14) 25%, rgba(11, 22, 40, 0.92) 100%);
+}
+
+/* Feature / Icon Cards */
+.tn-feature-card {
+  background: var(--tn-surface);
+  border: 1px solid var(--tn-border);
+  border-radius: var(--tn-radius-lg);
+  padding: 2rem;
+  height: 100%;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.tn-feature-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--tn-shadow-md);
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.tn-icon-box {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.12), rgba(212, 175, 99, 0.16));
+  color: var(--tn-navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+}
+
+/* Luxury CTA Banner */
+.tn-cta-banner {
+  background:
+    radial-gradient(circle at 80% 30%, rgba(56, 189, 248, 0.25), transparent 50%),
+    radial-gradient(circle at 15% 80%, rgba(212, 175, 99, 0.22), transparent 50%),
+    linear-gradient(135deg, var(--tn-navy) 0%, #162b4d 100%);
+  border: 1px solid rgba(212, 175, 99, 0.25);
+  border-radius: var(--tn-radius-xl);
+  overflow: hidden;
+  box-shadow: var(--tn-shadow-lg);
+}
+
+/* Trip Details Banner & Gallery */
+.tn-detail-hero {
+  position: relative;
+  min-height: 460px;
+  display: flex;
+  align-items: flex-end;
+  background-color: var(--tn-navy);
+  overflow: hidden;
+  padding-top: 6.5rem;
+  padding-bottom: 3rem;
+}
+
+.tn-detail-hero__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+.tn-detail-hero__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(11, 22, 40, 0.45) 0%, rgba(11, 22, 40, 0.35) 35%, rgba(11, 22, 40, 0.9) 100%);
+  z-index: 1;
+}
+
+.tn-thumb-btn {
+  border: 2px solid transparent;
+  padding: 0;
+  background: transparent;
+  border-radius: 0.9rem;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  transition: transform 0.25s ease, border-color 0.25s ease, opacity 0.25s ease;
+  opacity: 0.78;
+}
+
+.tn-thumb-btn:hover,
+.tn-thumb-btn.is-active {
+  opacity: 1;
+  border-color: var(--tn-gold);
+  transform: translateY(-2px);
+}
+
+.tn-thumb-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Luxury Accordion Overrides */
+.tn-accordion .accordion-item {
+  border: 1px solid var(--tn-border);
+  border-radius: 0.9rem !important;
+  margin-bottom: 0.75rem;
+  overflow: hidden;
+}
+
+.tn-accordion .accordion-button {
+  font-weight: 600;
+  color: var(--tn-navy);
+  background-color: #ffffff;
+  padding: 1.1rem 1.25rem;
+}
+
+.tn-accordion .accordion-button:not(.collapsed) {
+  background-color: #f0f7ff;
+  color: var(--tn-navy);
+  box-shadow: inset 0 -1px 0 var(--tn-border);
+}
+
+/* Luxury Form Inputs */
+.tn-input {
+  border-color: #cbd5e1;
+  font-size: max(1rem, 1em);
+  min-height: 48px;
+  border-radius: 0.75rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tn-input:focus {
+  border-color: var(--tn-sky-dark);
+  box-shadow: 0 0 0 0.22rem rgba(56, 189, 248, 0.2);
+}
+
+/* Non-intrusive validation styling (after interaction only) */
+.tn-input:is(:user-invalid, .user-invalid-fallback) {
+  border-color: #dc2626;
+  background-color: #fef2f2;
+}
+
+.tn-input:is(:user-valid, .user-valid-fallback) {
+  border-color: #16a34a;
+}
+
+.tn-error-text {
+  display: none;
+  color: #b91c1c;
+  font-size: 0.85rem;
+  margin-top: 0.35rem;
+}
+
+.tn-input:is(:user-invalid, .user-invalid-fallback) + .tn-error-text,
+.tn-field:has(.tn-input:is(:user-invalid, .user-invalid-fallback)) .tn-error-text {
+  display: block;
+}
+
+/* Auth Split Background */
+.tn-auth-page {
+  position: relative;
+  min-height: 100svh;
+  background-color: var(--tn-navy);
+  display: flex;
+  align-items: center;
+  padding-top: 6rem;
+  padding-bottom: 3rem;
+  overflow: hidden;
+}
+
+.tn-auth-page__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+.tn-auth-page__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(125deg, rgba(11, 22, 40, 0.92) 0%, rgba(11, 22, 40, 0.72) 55%, rgba(11, 22, 40, 0.85) 100%);
+  z-index: 1;
+}
+
+/* Footer */
+.tn-footer {
+  background-color: var(--tn-navy);
+  color: rgba(255, 255, 255, 0.8);
+  border-top: 1px solid rgba(212, 175, 99, 0.22);
+}
+
+.tn-footer a {
+  color: rgba(255, 255, 255, 0.72);
+  text-decoration: none;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.tn-footer a:hover {
+  color: var(--tn-gold-light);
+}
+
+.tn-social-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff !important;
+  transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+.tn-social-btn:hover {
+  background: rgba(212, 175, 99, 0.22);
+  border-color: var(--tn-gold);
+  color: var(--tn-gold-light) !important;
+  transform: translateY(-2px);
+}
+
+/* Loading Screen Orbital Ring & Respect Reduced Motion */
+.tn-loader-screen {
+  min-height: 100svh;
+  background: radial-gradient(circle at 50% 42%, var(--tn-navy-elevated) 0%, var(--tn-navy) 70%);
+  color: #ffffff;
+}
+
+.tn-loader-ring {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 2px solid rgba(212, 175, 99, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tn-loader-ring::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  border-top-color: var(--tn-gold-light);
+  border-right-color: var(--tn-sky);
+}
+
+.tn-loader-plane {
+  color: var(--tn-gold-light);
+  font-size: 1.9rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tn-loader-ring::before {
+    animation: tn-spin 1.15s linear infinite;
+  }
+
+  .tn-loader-plane {
+    animation: tn-float 2.2s ease-in-out infinite;
+  }
+
+  .tn-fade-up {
+    animation: tn-fade-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes tn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes tn-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes tn-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Error Page Visual Emblem */
+.tn-error-emblem {
+  width: min(72vw, 360px);
+  height: min(72vw, 360px);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--tn-navy-elevated) 0%, var(--tn-navy-soft) 62%, var(--tn-navy) 100%);
+  border: 1px solid rgba(212, 175, 99, 0.38);
+  box-shadow: 0 0 80px rgba(212, 175, 99, 0.14), inset 0 0 50px rgba(56, 189, 248, 0.1);
+}
+
+/* Accessible visually-hidden utility */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+@media (forced-colors: active) {
+  .tn-trip-card,
+  .tn-feature-card,
+  .tn-search-card {
+    border: 1px solid CanvasText;
+  }
+}

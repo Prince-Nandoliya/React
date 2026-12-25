@@ -1,50 +1,82 @@
-import React, { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import {
   Container,
   Row,
   Col,
   Card,
-  Image,
   Form,
   Button,
-  FloatingLabel,
+  Alert,
+  Spinner,
 } from "react-bootstrap";
 import { useNavigate, useParams } from "react-router-dom";
+import {
+  FaArrowLeft,
+  FaLocationDot,
+  FaClock,
+  FaShieldHalved,
+  FaHeadset,
+  FaCheck,
+  FaMinus,
+  FaPlus,
+} from "react-icons/fa6";
 import { getTripById, addBooking } from "../api/Trips";
 import { authContext } from "../../context/AuthContext";
+import Loading from "../ui/Loding";
+import fallbackImg from "../../assets/images/dest_maldives.jpg";
+
+const formatPrice = (price) => {
+  const num = Number(price);
+  if (Number.isNaN(num)) return price;
+  return `₹${num.toLocaleString("en-IN")}`;
+};
 
 const Booking = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const { user, loading: authLoading } = useContext(authContext);
+
   const [trip, setTrip] = useState(null);
-
-  const { user, Loading } = useContext(authContext);
-
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
+  const [successMsg, setSuccessMsg] = useState("");
+
   const [formdata, Setformdata] = useState({
-    name: "",
-    email: "",
+    name: null,
+    email: null,
     phone: "",
     Travelers: "1",
     Date: "",
     textarea: "",
   });
-  const total = trip ? trip.price * Number(formdata.Travelers) : 0;
 
-  const navigate = useNavigate();
+  const nameValue = formdata.name ?? user?.displayName ?? "";
+  const emailValue = formdata.email ?? user?.email ?? "";
+  const travelersCount = Math.max(1, Number(formdata.Travelers) || 1);
+  const total = trip ? Number(trip.price || 0) * travelersCount : 0;
 
-  const handleChange = (feild, e) => {
-    Setformdata((Prev) => ({
-      ...Prev,
-      [feild]: e.target.value,
+  const handleChange = (field, e) => {
+    Setformdata((prev) => ({
+      ...prev,
+      [field]: e.target.value,
     }));
+  };
+
+  const adjustTravelers = (delta) => {
+    Setformdata((prev) => {
+      const next = Math.max(1, (Number(prev.Travelers) || 1) + delta);
+      return { ...prev, Travelers: String(next) };
+    });
   };
 
   const handlesubmit = async (e) => {
     e.preventDefault();
+    setErrorMsg("");
+    setSuccessMsg("");
 
     if (!user) {
-      navigate("/login");
+      navigate("/login", { state: { from: `/Booking/${id}` } });
       return;
     }
 
@@ -54,8 +86,8 @@ const Booking = () => {
       const bookingData = {
         userId: user.uid,
         tripId: id,
-        name: formdata.name,
-        email: formdata.email,
+        name: nameValue,
+        email: emailValue,
         mobile: formdata.phone,
         persons: Number(formdata.Travelers),
         travelDate: formdata.Date,
@@ -63,200 +95,371 @@ const Booking = () => {
       };
 
       const result = await addBooking(bookingData);
+      setSuccessMsg(result.message || "Booking confirmed! Redirecting to My Bookings...");
 
-      alert(result.message);
-
-      navigate("/my-bookings");
+      setTimeout(() => {
+        navigate("/my-bookings");
+      }, 900);
     } catch (error) {
-      alert(error.message);
+      setErrorMsg(error.message || "Could not complete your booking. Please try again.");
     } finally {
       setSubmitting(false);
     }
-
-    console.log(formdata);
   };
 
   useEffect(() => {
+    let active = true;
     const fetchtrip = async () => {
       try {
         const data = await getTripById(id);
-        setTrip(data);
+        if (active) setTrip(data);
       } catch (error) {
-        console.log(error.message);
+        if (active) setErrorMsg(error.message || "Unable to load trip details.");
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
     fetchtrip();
+    return () => {
+      active = false;
+    };
   }, [id]);
 
-  useEffect(() => {
-    if (user) {
-      Setformdata((prev) => ({
-        ...prev,
-        name: user.displayName || "",
-        email: user.email || "",
-      }));
-    }
-  }, [user]);
+  if (loading || authLoading) {
+    return <Loading message="Preparing your reservation details..." />;
+  }
 
-  if (!trip) return <h4 className="text-center mt-5">Loading...</h4>;
+  if (!trip) {
+    return (
+      <section className="tn-page-hero min-vh-100 d-flex align-items-center">
+        <Container className="text-center py-5">
+          <h2 className="font-display fw-bold text-white mb-3">
+            Trip Unavailable
+          </h2>
+          <p className="text-white-50 mb-4">
+            {errorMsg || "We couldn't find the trip you're trying to book."}
+          </p>
+          <Button
+            className="btn-tn-gold rounded-pill px-4 py-2"
+            onClick={() => navigate("/Trips")}
+          >
+            Explore Trips
+          </Button>
+        </Container>
+      </section>
+    );
+  }
 
   return (
-    <Container>
-      <Button
-        className="mt-3 mb-3 w-15"
-        variant="outline-secondary"
-        onClick={() => navigate(-1)}
-      >
-        Back to trips
-      </Button>
-      <Row className="align-items-center g-4">
-        <Col lg={6}>
-          <Card className="border-0 shadow-lg rounded-4 overflow-hidden">
-            <Image
-              src={trip.image}
-              alt={trip.name}
-              className="w-100"
-              style={{
-                height: "520px",
-                objectFit: "cover",
-              }}
-            />
-          </Card>
-        </Col>
+    <>
+      <section className="tn-page-hero">
+        <Container>
+          <Button
+            onClick={() => navigate(-1)}
+            size="sm"
+            className="btn-tn-glass rounded-pill px-3 py-2 mb-3 d-inline-flex align-items-center gap-2"
+          >
+            <FaArrowLeft size={12} />
+            Back
+          </Button>
+          <span className="tn-eyebrow tn-eyebrow--light d-block mb-2">
+            Reserve Your Escape
+          </span>
+          <h1 className="font-display fw-bold display-5 text-white mb-2">
+            Complete Your Booking
+          </h1>
+          <p className="text-white-50 mb-0">
+            Just a few details away from your journey to{" "}
+            <span className="text-gold-light fw-semibold">{trip.name}</span>.
+          </p>
+        </Container>
+      </section>
 
-        <Col lg={6}>
-          <Card className="border-0 shadow-lg rounded-4 p-3 p-md-4">
-            <Card.Body>
-              <h2 className="fw-bold mb-2 text-center">Book Your Trip</h2>
+      <section className="py-5">
+        <Container>
+          <Row className="g-4 g-lg-5 align-items-start">
+            {/* Left Column: Booking Form */}
+            <Col lg={7}>
+              <Card className="border-0 shadow-sm rounded-4 p-4 p-md-5">
+                <h2 className="font-display fw-bold h4 text-navy mb-1">
+                  Traveler Details
+                </h2>
+                <p className="text-tn-muted small mb-4">
+                  Enter your contact information to confirm this reservation.
+                </p>
 
-              <p className="text-muted text-center mb-4">
-                Fill in your details to confirm your booking.
-              </p>
+                {errorMsg && (
+                  <Alert variant="danger" className="rounded-3" role="alert">
+                    {errorMsg}
+                  </Alert>
+                )}
 
-              <Form onSubmit={handlesubmit}>
-                <Row className="g-3">
-                  <Col md={6}>
-                    <FloatingLabel controlId="floatingName" label="Your Name">
-                      <Form.Control
-                        type="text"
-                        name="name"
-                        placeholder="Your Name"
-                        value={formdata.name}
-                        onChange={(e) => handleChange("name", e)}
-                        className="rounded-3"
-                      />
-                    </FloatingLabel>
-                  </Col>
+                {successMsg && (
+                  <Alert
+                    variant="success"
+                    className="rounded-3 d-flex align-items-center gap-2"
+                    role="status"
+                  >
+                    <FaCheck />
+                    <span>{successMsg}</span>
+                  </Alert>
+                )}
 
-                  <Col md={6}>
-                    <FloatingLabel
-                      controlId="floatingEmail"
-                      label="Email Address"
-                    >
-                      <Form.Control
-                        type="email"
-                        name="email"
-                        placeholder="Email Address"
-                        value={formdata.email}
-                        onChange={(e) => handleChange("email", e)}
-                        className="rounded-3"
-                      />
-                    </FloatingLabel>
-                  </Col>
+                <Form onSubmit={handlesubmit}>
+                  <Row className="g-3">
+                    <Col md={6}>
+                      <Form.Group controlId="bookingName">
+                        <Form.Label className="small fw-semibold text-navy">
+                          Full Name <span className="text-danger">*</span>
+                        </Form.Label>
+                        <Form.Control
+                          type="text"
+                          name="name"
+                          required
+                          autoComplete="name"
+                          placeholder="Your full name"
+                          value={nameValue}
+                          onChange={(e) => handleChange("name", e)}
+                          className="tn-input"
+                        />
+                        <div className="tn-error-text">
+                          Please enter your full name.
+                        </div>
+                      </Form.Group>
+                    </Col>
 
-                  <Col md={6}>
-                    <FloatingLabel
-                      controlId="floatingMobile"
-                      label="Mobile Number"
-                    >
-                      <Form.Control
-                        type="tel"
-                        name="phone"
-                        placeholder="Mobile Number"
-                        value={formdata.phone}
-                        onChange={(e) => handleChange("phone", e)}
-                        className="rounded-3"
-                      />
-                    </FloatingLabel>
-                  </Col>
+                    <Col md={6}>
+                      <Form.Group controlId="bookingEmail">
+                        <Form.Label className="small fw-semibold text-navy">
+                          Email Address <span className="text-danger">*</span>
+                        </Form.Label>
+                        <Form.Control
+                          type="email"
+                          name="email"
+                          required
+                          autoComplete="email"
+                          autoCorrect="off"
+                          autoCapitalize="none"
+                          spellCheck={false}
+                          placeholder="you@example.com"
+                          value={emailValue}
+                          onChange={(e) => handleChange("email", e)}
+                          className="tn-input"
+                        />
+                        <div className="tn-error-text">
+                          Enter an email address in the format you@example.com.
+                        </div>
+                      </Form.Group>
+                    </Col>
 
-                  <Col md={6}>
-                    <FloatingLabel
-                      controlId="Travelers"
-                      label="Number of Travelers"
-                    >
-                      <Form.Control
-                        type="number"
-                        name="Travelers"
-                        min="1"
-                        placeholder="Number of Travelers"
-                        value={formdata.Travelers}
-                        onChange={(e) => handleChange("Travelers", e)}
-                        className="rounded-3"
-                      />
-                    </FloatingLabel>
-                  </Col>
-                  <Col md={6}>
-                    <FloatingLabel controlId="floatingPersons" label="Date">
-                      <Form.Control
-                        type="Date"
-                        name="Date"
-                        placeholder="Date"
-                        value={formdata.Date}
-                        onChange={(e) => handleChange("Date", e)}
-                        className="rounded-3"
-                      />
-                    </FloatingLabel>
-                  </Col>
-                  <Col md={6}>
-                    <FloatingLabel
-                      controlId="floatingPersons"
-                      label="Grand Total"
-                    >
-                      <Form.Control
-                        type="number"
-                        name="total"
-                        placeholder="Grand Total"
-                        value={total}
-                        readOnly
-                        className="rounded-3"
-                      />
-                    </FloatingLabel>
-                  </Col>
-                  <Col>
-                    <FloatingLabel
-                      controlId="floatingTextarea2"
-                      label="request"
-                    >
-                      <Form.Control
-                        as="textarea"
-                        name="textarea"
-                        placeholder="request"
-                        value={formdata.textarea}
-                        onChange={(e) => handleChange("textarea", e)}
-                        style={{ height: "100px" }}
-                      />
-                    </FloatingLabel>
-                  </Col>
+                    <Col md={6}>
+                      <Form.Group controlId="bookingMobile">
+                        <Form.Label className="small fw-semibold text-navy">
+                          Mobile Number <span className="text-danger">*</span>
+                        </Form.Label>
+                        <Form.Control
+                          type="tel"
+                          name="phone"
+                          required
+                          autoComplete="tel"
+                          placeholder="+91 98765 43210"
+                          value={formdata.phone}
+                          onChange={(e) => handleChange("phone", e)}
+                          className="tn-input"
+                        />
+                        <div className="tn-error-text">
+                          Please provide a valid mobile number.
+                        </div>
+                      </Form.Group>
+                    </Col>
 
-                  <Col md={12} className="mt-4">
-                    <Button
-                      type="submit"
-                      variant="primary"
-                      className="w-100 py-3 rounded-3 fw-bold"
-                    >
-                      Confirm Booking
-                    </Button>
-                  </Col>
-                </Row>
-              </Form>
-            </Card.Body>
-          </Card>
-        </Col>
-      </Row>
-    </Container>
+                    <Col md={6}>
+                      <Form.Group controlId="bookingDate">
+                        <Form.Label className="small fw-semibold text-navy">
+                          Preferred Travel Date <span className="text-danger">*</span>
+                        </Form.Label>
+                        <Form.Control
+                          type="date"
+                          name="Date"
+                          required
+                          min={new Date().toISOString().split("T")[0]}
+                          value={formdata.Date}
+                          onChange={(e) => handleChange("Date", e)}
+                          className="tn-input"
+                        />
+                        <div className="tn-error-text">
+                          Please select your preferred departure date.
+                        </div>
+                      </Form.Group>
+                    </Col>
+
+                    <Col md={12}>
+                      <Form.Group controlId="bookingTravelers">
+                        <Form.Label className="small fw-semibold text-navy">
+                          Number of Persons <span className="text-danger">*</span>
+                        </Form.Label>
+                        <div className="d-flex align-items-center gap-2">
+                          <Button
+                            type="button"
+                            variant="outline-secondary"
+                            className="rounded-3 d-flex align-items-center justify-content-center"
+                            style={{ width: 48, height: 48 }}
+                            onClick={() => adjustTravelers(-1)}
+                            disabled={travelersCount <= 1}
+                            aria-label="Decrease number of travelers"
+                          >
+                            <FaMinus size={12} />
+                          </Button>
+                          <Form.Control
+                            type="number"
+                            name="Travelers"
+                            min="1"
+                            required
+                            value={formdata.Travelers}
+                            onChange={(e) => handleChange("Travelers", e)}
+                            className="tn-input text-center fw-bold"
+                            style={{ maxWidth: 120 }}
+                          />
+                          <Button
+                            type="button"
+                            variant="outline-secondary"
+                            className="rounded-3 d-flex align-items-center justify-content-center"
+                            style={{ width: 48, height: 48 }}
+                            onClick={() => adjustTravelers(1)}
+                            aria-label="Increase number of travelers"
+                          >
+                            <FaPlus size={12} />
+                          </Button>
+                          <span className="text-tn-muted small ms-2">
+                            {formatPrice(trip.price)} per person
+                          </span>
+                        </div>
+                      </Form.Group>
+                    </Col>
+
+                    <Col md={12}>
+                      <Form.Group controlId="bookingRequests">
+                        <Form.Label className="small fw-semibold text-navy">
+                          Special Requests{" "}
+                          <span className="text-tn-muted fw-normal">(Optional)</span>
+                        </Form.Label>
+                        <Form.Control
+                          as="textarea"
+                          rows={3}
+                          name="textarea"
+                          placeholder="Dietary preferences, celebration notes, airport transfers..."
+                          value={formdata.textarea}
+                          onChange={(e) => handleChange("textarea", e)}
+                          className="tn-input"
+                        />
+                      </Form.Group>
+                    </Col>
+
+                    <Col md={12} className="pt-2">
+                      <Button
+                        type="submit"
+                        disabled={submitting || Boolean(successMsg)}
+                        className="btn-tn-gold w-100 rounded-pill py-3 fs-6 d-inline-flex align-items-center justify-content-center gap-2"
+                      >
+                        {submitting ? (
+                          <>
+                            <Spinner animation="border" size="sm" />
+                            Confirming Reservation...
+                          </>
+                        ) : (
+                          `Confirm Booking — ${formatPrice(total)}`
+                        )}
+                      </Button>
+                    </Col>
+                  </Row>
+                </Form>
+              </Card>
+            </Col>
+
+            {/* Right Column: Sticky Booking Summary */}
+            <Col lg={5}>
+              <Card
+                className="border-0 shadow-lg rounded-4 overflow-hidden sticky-top"
+                style={{ top: "100px" }}
+              >
+                <div style={{ aspectRatio: "16 / 10", overflow: "hidden" }}>
+                  <img
+                    src={trip.image || fallbackImg}
+                    alt={trip.name}
+                    className="w-100 h-100 object-fit-cover"
+                    onError={(e) => {
+                      if (e.currentTarget.src !== fallbackImg) {
+                        e.currentTarget.src = fallbackImg;
+                      }
+                    }}
+                  />
+                </div>
+
+                <Card.Body className="p-4">
+                  <span className="tn-eyebrow mb-1">Booking Summary</span>
+                  <h3 className="font-display fw-bold h4 text-navy mb-2">
+                    {trip.name}
+                  </h3>
+
+                  <div className="d-flex flex-wrap gap-3 small text-tn-muted mb-4">
+                    {trip.destination && (
+                      <span className="d-inline-flex align-items-center gap-1">
+                        <FaLocationDot className="text-sky" aria-hidden="true" />
+                        {trip.destination}
+                      </span>
+                    )}
+                    {trip.duration && (
+                      <span className="d-inline-flex align-items-center gap-1">
+                        <FaClock className="text-sky" aria-hidden="true" />
+                        {trip.duration}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="border-top border-bottom py-3 d-flex flex-column gap-2 small">
+                    <div className="d-flex justify-content-between">
+                      <span className="text-tn-muted">
+                        {formatPrice(trip.price)} × {travelersCount}{" "}
+                        {travelersCount === 1 ? "traveler" : "travelers"}
+                      </span>
+                      <strong className="text-navy">{formatPrice(total)}</strong>
+                    </div>
+                    <div className="d-flex justify-content-between">
+                      <span className="text-tn-muted">Preferred Date</span>
+                      <strong className="text-navy">
+                        {formdata.Date || "Not selected"}
+                      </strong>
+                    </div>
+                    <div className="d-flex justify-content-between">
+                      <span className="text-tn-muted">Concierge & Planning</span>
+                      <strong className="text-success">Complimentary</strong>
+                    </div>
+                  </div>
+
+                  <div className="d-flex justify-content-between align-items-baseline py-3">
+                    <span className="fw-bold text-navy">Grand Total</span>
+                    <span className="font-display fw-bold fs-2 text-navy">
+                      {formatPrice(total)}
+                    </span>
+                  </div>
+
+                  <div className="bg-tn-light rounded-3 p-3 d-flex flex-column gap-2 small text-tn-muted">
+                    <div className="d-flex align-items-center gap-2">
+                      <FaShieldHalved className="text-sky flex-shrink-0" />
+                      <span>Protected reservation via your TripNest account</span>
+                    </div>
+                    <div className="d-flex align-items-center gap-2">
+                      <FaHeadset className="text-sky flex-shrink-0" />
+                      <span>24/7 assistance for date changes & requests</span>
+                    </div>
+                  </div>
+                </Card.Body>
+              </Card>
+            </Col>
+          </Row>
+        </Container>
+      </section>
+    </>
   );
 };
 

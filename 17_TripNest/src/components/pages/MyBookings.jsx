@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import {
   Container,
   Row,
@@ -6,53 +6,73 @@ import {
   Card,
   Button,
   Badge,
-  Image,
-  Spinner,
+  Alert,
+  Modal,
 } from "react-bootstrap";
-
 import { useNavigate } from "react-router-dom";
+import {
+  FaSuitcaseRolling,
+  FaLocationDot,
+  FaCalendarDays,
+  FaUsers,
+  FaPhone,
+  FaEnvelope,
+  FaCompass,
+} from "react-icons/fa6";
 import { getMyBookings, cancelBooking } from "../api/Trips";
 import { authContext } from "../../context/AuthContext";
+import Loading from "../ui/Loding";
+import fallbackImg from "../../assets/images/dest_bali.jpg";
+
+const formatPrice = (price) => {
+  const num = Number(price || 0);
+  return `₹${num.toLocaleString("en-IN")}`;
+};
 
 const MyBookings = () => {
-  const { user, Loading } = useContext(authContext);
+  const { user, loading: authLoading } = useContext(authContext);
+  const navigate = useNavigate();
 
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [feedback, setFeedback] = useState({ type: "", text: "" });
+  const [cancelTarget, setCancelTarget] = useState(null);
+  const [cancelling, setCancelling] = useState(false);
 
-  const navigate = useNavigate();
-
-  // Cancel Booking
-  const handleCancel = async (id) => {
-    const confirmCancel = window.confirm(
-      "Are you sure you want to cancel this booking?"
-    );
-
-    if (!confirmCancel) return;
+  const confirmCancelBooking = async () => {
+    if (!cancelTarget) return;
 
     try {
-      const response = await cancelBooking(id, user.uid);
+      setCancelling(true);
+      const response = await cancelBooking(cancelTarget._id, user.uid);
 
       if (response.success) {
-        alert(response.message);
-
+        setFeedback({
+          type: "success",
+          text: response.message || "Booking cancelled successfully.",
+        });
         setBookings((prev) =>
           prev.map((booking) =>
-            booking._id === id
+            booking._id === cancelTarget._id
               ? { ...booking, status: "Cancelled" }
               : booking
           )
         );
       }
     } catch (error) {
-      alert(error.message);
+      setFeedback({
+        type: "danger",
+        text: error.message || "Could not cancel this booking.",
+      });
+    } finally {
+      setCancelling(false);
+      setCancelTarget(null);
     }
   };
 
-  // Fetch My Bookings
   useEffect(() => {
     const fetchBookings = async () => {
-      if (Loading) return;
+      if (authLoading) return;
 
       if (!user) {
         navigate("/login");
@@ -61,216 +81,275 @@ const MyBookings = () => {
 
       try {
         const response = await getMyBookings(user.uid);
-
-        console.log("My Bookings:", response);
-
         if (response.success) {
           setBookings(response.data || []);
         }
       } catch (error) {
-        console.log(error.message);
+        setFeedback({
+          type: "danger",
+          text: error.message || "Failed to fetch your bookings.",
+        });
       } finally {
         setLoading(false);
       }
     };
 
     fetchBookings();
-  }, [user, Loading, navigate]);
+  }, [user, authLoading, navigate]);
 
-  // Loading
-  if (Loading || loading) {
-    return (
-      <Container className="text-center py-5">
-        <Spinner animation="border" variant="primary" />
-        <p className="mt-3 text-muted">Loading Bookings...</p>
-      </Container>
-    );
+  if (authLoading || loading) {
+    return <Loading message="Loading your travel itineraries..." />;
   }
 
+  const activeCount = bookings.filter((b) => b.status !== "Cancelled").length;
+  const cancelledCount = bookings.filter((b) => b.status === "Cancelled").length;
+
   return (
-    <Container className="py-5">
-
-      {/* Page Heading */}
-      <div className="text-center mb-5">
-        <h1 className="fw-bold">My Bookings</h1>
-
-        <p className="text-muted">
-          Manage and view all your travel bookings.
-        </p>
-      </div>
-
-      {bookings.length === 0 ? (
-
-        /* Empty Bookings */
-        <Card className="border-0 shadow-sm text-center p-5 rounded-4">
-          <h3 className="fw-bold">No Bookings Found!</h3>
-
-          <p className="text-muted">
-            You haven't booked any trips yet.
+    <>
+      <section className="tn-page-hero">
+        <Container>
+          <span className="tn-eyebrow tn-eyebrow--light d-inline-flex mb-2">
+            <FaSuitcaseRolling aria-hidden="true" />
+            Traveler Dashboard
+          </span>
+          <h1 className="font-display fw-bold display-4 text-white mb-2">
+            My Bookings
+          </h1>
+          <p className="text-white-50 mb-0">
+            Review upcoming escapes, reservation details, and trip statuses.
           </p>
+        </Container>
+      </section>
 
-          <Button
-            variant="primary"
-            className="mx-auto"
-            onClick={() => navigate("/trips")}
-          >
-            Explore Trips
-          </Button>
-        </Card>
+      <section className="py-5">
+        <Container>
+          {feedback.text && (
+            <Alert
+              variant={feedback.type}
+              dismissible
+              onClose={() => setFeedback({ type: "", text: "" })}
+              className="rounded-3 mb-4"
+            >
+              {feedback.text}
+            </Alert>
+          )}
 
-      ) : (
+          {bookings.length === 0 ? (
+            <Card className="border-0 shadow-sm text-center p-5 rounded-4">
+              <FaCompass
+                size={48}
+                className="text-sky mx-auto mb-3"
+                aria-hidden="true"
+              />
+              <h2 className="font-display fw-bold text-navy mb-2">
+                No Bookings Yet
+              </h2>
+              <p className="text-tn-muted mb-4">
+                Your passport to unforgettable luxury journeys is waiting.
+              </p>
+              <div>
+                <Button
+                  className="btn-tn-gold rounded-pill px-5 py-3"
+                  onClick={() => navigate("/Trips")}
+                >
+                  Explore Trips
+                </Button>
+              </div>
+            </Card>
+          ) : (
+            <>
+              {/* Stats Bar */}
+              <Row className="g-3 mb-4">
+                <Col sm={4}>
+                  <div className="bg-white rounded-4 border p-3 text-center shadow-sm">
+                    <span className="text-tn-muted small d-block">Total Bookings</span>
+                    <span className="font-display fw-bold fs-3 text-navy">
+                      {bookings.length}
+                    </span>
+                  </div>
+                </Col>
+                <Col sm={4}>
+                  <div className="bg-white rounded-4 border p-3 text-center shadow-sm">
+                    <span className="text-tn-muted small d-block">Active Trips</span>
+                    <span className="font-display fw-bold fs-3 text-success">
+                      {activeCount}
+                    </span>
+                  </div>
+                </Col>
+                <Col sm={4}>
+                  <div className="bg-white rounded-4 border p-3 text-center shadow-sm">
+                    <span className="text-tn-muted small d-block">Cancelled</span>
+                    <span className="font-display fw-bold fs-3 text-danger">
+                      {cancelledCount}
+                    </span>
+                  </div>
+                </Col>
+              </Row>
 
-        <>
-          {/* Total Bookings */}
-          <h5 className="mb-4">
-            Total Bookings: {bookings.length}
-          </h5>
+              <Row className="g-4">
+                {bookings.map((booking) => (
+                  <Col lg={4} md={6} key={booking._id}>
+                    <Card className="border-0 shadow-sm rounded-4 overflow-hidden h-100">
+                      <div style={{ aspectRatio: "16 / 10", overflow: "hidden" }}>
+                        <img
+                          src={booking.tripId?.image || fallbackImg}
+                          alt={booking.tripId?.name || "Trip"}
+                          loading="lazy"
+                          className="w-100 h-100 object-fit-cover"
+                          onError={(e) => {
+                            if (e.currentTarget.src !== fallbackImg) {
+                              e.currentTarget.src = fallbackImg;
+                            }
+                          }}
+                        />
+                      </div>
 
-          {/* Booking Cards */}
-          <Row className="g-4">
+                      <Card.Body className="p-4 d-flex flex-column">
+                        <div className="d-flex justify-content-between align-items-center mb-3">
+                          <Badge
+                            pill
+                            bg={
+                              booking.status === "Cancelled"
+                                ? "danger"
+                                : booking.status === "Confirmed"
+                                ? "success"
+                                : "warning"
+                            }
+                            text={
+                              booking.status !== "Cancelled" &&
+                              booking.status !== "Confirmed"
+                                ? "dark"
+                                : undefined
+                            }
+                            className="px-3 py-2"
+                          >
+                            {booking.status || "Pending"}
+                          </Badge>
+                          <small className="text-tn-muted fw-semibold">
+                            #{booking._id?.slice(-6).toUpperCase()}
+                          </small>
+                        </div>
 
-            {bookings.map((booking) => (
+                        <h3 className="font-display fw-bold h5 text-navy mb-1">
+                          {booking.tripId?.name || "Curated Trip"}
+                        </h3>
+                        {booking.tripId?.destination && (
+                          <p className="text-tn-muted small mb-3 d-inline-flex align-items-center gap-1">
+                            <FaLocationDot className="text-sky" aria-hidden="true" />
+                            {booking.tripId.destination}
+                          </p>
+                        )}
 
-              <Col lg={4} md={6} key={booking._id}>
+                        <div className="bg-tn-light rounded-3 p-3 small d-flex flex-column gap-2 mb-3">
+                          <div className="d-flex align-items-center gap-2 text-navy">
+                            <FaCalendarDays className="text-sky flex-shrink-0" />
+                            <span>
+                              {booking.travelDate
+                                ? new Date(booking.travelDate).toLocaleDateString("en-IN", {
+                                    day: "numeric",
+                                    month: "short",
+                                    year: "numeric",
+                                  })
+                                : "Date TBD"}
+                            </span>
+                          </div>
+                          <div className="d-flex align-items-center gap-2 text-navy">
+                            <FaUsers className="text-sky flex-shrink-0" />
+                            <span>
+                              {booking.persons}{" "}
+                              {Number(booking.persons) === 1 ? "Traveler" : "Travelers"} ·{" "}
+                              {booking.name}
+                            </span>
+                          </div>
+                          <div className="d-flex align-items-center gap-2 text-tn-muted">
+                            <FaEnvelope className="text-sky flex-shrink-0" />
+                            <span className="text-truncate">{booking.email}</span>
+                          </div>
+                          <div className="d-flex align-items-center gap-2 text-tn-muted">
+                            <FaPhone className="text-sky flex-shrink-0" />
+                            <span>{booking.mobile}</span>
+                          </div>
+                        </div>
 
-                <Card className="border-0 shadow rounded-4 overflow-hidden h-100">
+                        <div className="mt-auto">
+                          <div className="d-flex justify-content-between align-items-baseline mb-3 pt-2 border-top">
+                            <span className="text-tn-muted small">Total Amount</span>
+                            <span className="font-display fw-bold fs-4 text-navy">
+                              {formatPrice(booking.totalPrice)}
+                            </span>
+                          </div>
 
-                  {/* Trip Image */}
-                  <Image
-                    src={booking.tripId?.image}
-                    alt={booking.tripId?.name || "Trip"}
-                    className="w-100"
-                    style={{
-                      height: "230px",
-                      objectFit: "cover",
-                    }}
-                  />
+                          <div className="d-flex gap-2">
+                            <Button
+                              size="sm"
+                              className="btn-tn-navy rounded-pill w-50 py-2"
+                              onClick={() => navigate(`/trips/${booking.tripId?._id}`)}
+                              disabled={!booking.tripId?._id}
+                            >
+                              View Trip
+                            </Button>
+                            <Button
+                              variant="outline-danger"
+                              size="sm"
+                              className="rounded-pill w-50 py-2"
+                              disabled={booking.status === "Cancelled"}
+                              onClick={() => setCancelTarget(booking)}
+                            >
+                              {booking.status === "Cancelled" ? "Cancelled" : "Cancel"}
+                            </Button>
+                          </div>
+                        </div>
+                      </Card.Body>
+                    </Card>
+                  </Col>
+                ))}
+              </Row>
+            </>
+          )}
+        </Container>
+      </section>
 
-                  <Card.Body className="p-4">
-
-                    {/* Status and Booking ID */}
-                    <div className="d-flex justify-content-between align-items-center mb-3">
-
-                      <Badge
-                        bg={
-                          booking.status === "Cancelled"
-                            ? "danger"
-                            : booking.status === "Confirmed"
-                            ? "success"
-                            : "warning"
-                        }
-                      >
-                        {booking.status || "Pending"}
-                      </Badge>
-
-                      <small className="text-muted">
-                        #{booking._id?.slice(-6)}
-                      </small>
-
-                    </div>
-
-                    {/* Trip Name */}
-                    <h5 className="fw-bold mb-1">
-                      {booking.tripId?.name || "Trip"}
-                    </h5>
-
-                    <p className="text-muted mb-3">
-                      {booking.tripId?.destination || ""}
-                    </p>
-
-                    <hr />
-
-                    {/* Booking Details */}
-                    <h6 className="fw-bold mb-3">
-                      Booking Details
-                    </h6>
-
-                    <p className="mb-2">
-                      <strong>Name:</strong> {booking.name}
-                    </p>
-
-                    <p className="mb-2">
-                      <strong>Email:</strong> {booking.email}
-                    </p>
-
-                    <p className="mb-2">
-                      <strong>Mobile:</strong> {booking.mobile}
-                    </p>
-
-                    <p className="mb-2">
-                      <strong>Travel Date:</strong>{" "}
-                      {booking.travelDate
-                        ? new Date(
-                            booking.travelDate
-                          ).toLocaleDateString()
-                        : "N/A"}
-                    </p>
-
-                    <p className="mb-2">
-                      <strong>Travelers:</strong> {booking.persons}
-                    </p>
-
-                    <hr />
-
-                    {/* Total Price */}
-                    <div className="mb-3">
-                      <small className="text-muted">
-                        Total Amount
-                      </small>
-
-                      <h4 className="text-primary fw-bold mb-0">
-                        ₹{booking.totalPrice || 0}
-                      </h4>
-                    </div>
-
-                    {/* Buttons */}
-                    <div className="d-flex gap-2">
-
-                      <Button
-                        variant="outline-primary"
-                        className="w-50"
-                        size="sm"
-                        onClick={() =>
-                          navigate(
-                            `/trips/${booking.tripId?._id}`
-                          )
-                        }
-                        disabled={!booking.tripId?._id}
-                      >
-                        View Trip
-                      </Button>
-
-                      <Button
-                        variant="outline-danger"
-                        className="w-50"
-                        size="sm"
-                        disabled={
-                          booking.status === "Cancelled"
-                        }
-                        onClick={() =>
-                          handleCancel(booking._id)
-                        }
-                      >
-                        {booking.status === "Cancelled"
-                          ? "Cancelled"
-                          : "Cancel Booking"}
-                      </Button>
-
-                    </div>
-
-                  </Card.Body>
-                </Card>
-
-              </Col>
-
-            ))}
-
-          </Row>
-        </>
-
-      )}
-
-    </Container>
+      {/* Cancel Confirmation Modal */}
+      <Modal
+        show={Boolean(cancelTarget)}
+        onHide={() => !cancelling && setCancelTarget(null)}
+        centered
+        contentClassName="rounded-4 border-0 shadow-lg"
+      >
+        <Modal.Header closeButton className="border-0 px-4 pt-4 pb-0">
+          <Modal.Title className="font-display fw-bold text-navy">
+            Cancel Booking?
+          </Modal.Title>
+        </Modal.Header>
+        <Modal.Body className="px-4 pt-2 pb-4">
+          <p className="text-tn-muted mb-4">
+            Are you sure you want to cancel your reservation for{" "}
+            <strong className="text-navy">
+              {cancelTarget?.tripId?.name || "this trip"}
+            </strong>
+            ? This action cannot be undone.
+          </p>
+          <div className="d-flex gap-2 justify-content-end">
+            <Button
+              variant="outline-secondary"
+              className="rounded-pill px-4"
+              onClick={() => setCancelTarget(null)}
+              disabled={cancelling}
+            >
+              Keep Booking
+            </Button>
+            <Button
+              variant="danger"
+              className="rounded-pill px-4"
+              onClick={confirmCancelBooking}
+              disabled={cancelling}
+            >
+              {cancelling ? "Cancelling..." : "Confirm Cancel"}
+            </Button>
+          </div>
+        </Modal.Body>
+      </Modal>
+    </>
   );
 };
 

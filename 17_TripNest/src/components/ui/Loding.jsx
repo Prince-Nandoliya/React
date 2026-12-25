@@ -1,27 +1,29 @@
-import React from "react";
-import { Container, Spinner } from "react-bootstrap";
+import { Container } from "react-bootstrap";
+import { FaPaperPlane } from "react-icons/fa6";
 
-const Loading = () => {
+const Loading = ({ message = "Curating extraordinary journeys..." }) => {
   return (
     <Container
       fluid
-      className="min-vh-100 d-flex flex-column justify-content-center align-items-center bg-light"
+      role="status"
+      aria-live="polite"
+      className="tn-loader-screen d-flex flex-column justify-content-center align-items-center text-center px-3"
     >
-      <h1 className="fw-bold mb-3 text-dark">
-        Trip<span className="text-primary">Nest</span> ✈️
-      </h1>
+      <div className="tn-loader-ring mb-4" aria-hidden="true">
+        <FaPaperPlane className="tn-loader-plane" />
+      </div>
 
-      <Spinner
-        animation="border"
-        variant="primary"
-        style={{ width: "3rem", height: "3rem" }}
-      />
+      <h2
+        className="font-display fw-bold mb-2 text-white"
+        style={{ letterSpacing: "0.08em" }}
+      >
+        Trip<span className="text-gold-light">Nest</span>
+      </h2>
 
-      <h5 className="mt-4 fw-semibold text-secondary">
-        Exploring beautiful destinations...
-      </h5>
-
-      <p className="text-muted">Please wait, your journey is loading!</p>
+      <p className="text-white-50 mb-0 small" style={{ letterSpacing: "0.04em" }}>
+        {message}
+      </p>
+      <span className="visually-hidden">Loading content, please wait.</span>
     </Container>
   );
 };
