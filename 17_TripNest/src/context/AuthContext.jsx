@@ -14,6 +14,9 @@ const AuthContextProvider = ({ children }) => {
 
   useEffect(() => {
     const unsubcribe = onAuthStateChanged(auth, (currentUser) => {
+
+console.log("auth user", user);
+
       Setuser(currentUser);
       Setloding(false);
     });
@@ -26,9 +29,9 @@ const AuthContextProvider = ({ children }) => {
     loading,
   };
 
-  console.log("auth user", user);
 
   return <authContext.Provider value={value}>{children}</authContext.Provider>;
 };
 
 export default AuthContextProvider;
+

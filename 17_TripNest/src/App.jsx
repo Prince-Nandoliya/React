@@ -3,6 +3,7 @@ import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import ErrorPage from "./components/ui/Error";
 import ProtectedRoute from "./routes/ProtectedRoute";
+import MyBookings from "./components/pages/MyBookings";
 
 const MainLayout = lazy(() => import("./routes/MainLayout"));
 const Home = lazy(() => import("./components/pages/Home"));
@@ -42,6 +43,10 @@ const App = () => {
             {
               path: "Booking/:id",
               element: <Booking />,
+            },
+            {
+              path: "my-bookings",
+              element: <MyBookings />,
             },
           ],
         },

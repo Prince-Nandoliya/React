@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import {
   Container,
   Row,
@@ -10,11 +10,71 @@ import {
   FloatingLabel,
 } from "react-bootstrap";
 import { useNavigate, useParams } from "react-router-dom";
-import { getTripById } from "../api/Trips";
+import { getTripById, addBooking } from "../api/Trips";
+import { authContext } from "../../context/AuthContext";
+
 const Booking = () => {
   const { id } = useParams();
   const [trip, setTrip] = useState(null);
+
+  const { user, Loading } = useContext(authContext);
+
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [formdata, Setformdata] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    Travelers: "1",
+    Date: "",
+    textarea: "",
+  });
+  const total = trip ? trip.price * Number(formdata.Travelers) : 0;
+
   const navigate = useNavigate();
+
+  const handleChange = (feild, e) => {
+    Setformdata((Prev) => ({
+      ...Prev,
+      [feild]: e.target.value,
+    }));
+  };
+
+  const handlesubmit = async (e) => {
+    e.preventDefault();
+
+    if (!user) {
+      navigate("/login");
+      return;
+    }
+
+    try {
+      setSubmitting(true);
+
+      const bookingData = {
+        userId: user.uid,
+        tripId: id,
+        name: formdata.name,
+        email: formdata.email,
+        mobile: formdata.phone,
+        persons: Number(formdata.Travelers),
+        travelDate: formdata.Date,
+        description: formdata.textarea,
+      };
+
+      const result = await addBooking(bookingData);
+
+      alert(result.message);
+
+      navigate("/my-bookings");
+    } catch (error) {
+      alert(error.message);
+    } finally {
+      setSubmitting(false);
+    }
+
+    console.log(formdata);
+  };
 
   useEffect(() => {
     const fetchtrip = async () => {
@@ -23,10 +83,22 @@ const Booking = () => {
         setTrip(data);
       } catch (error) {
         console.log(error.message);
+      } finally {
+        setLoading(false);
       }
     };
     fetchtrip();
   }, [id]);
+
+  useEffect(() => {
+    if (user) {
+      Setformdata((prev) => ({
+        ...prev,
+        name: user.displayName || "",
+        email: user.email || "",
+      }));
+    }
+  }, [user]);
 
   if (!trip) return <h4 className="text-center mt-5">Loading...</h4>;
 
@@ -63,13 +135,16 @@ const Booking = () => {
                 Fill in your details to confirm your booking.
               </p>
 
-              <Form>
+              <Form onSubmit={handlesubmit}>
                 <Row className="g-3">
                   <Col md={6}>
                     <FloatingLabel controlId="floatingName" label="Your Name">
                       <Form.Control
                         type="text"
+                        name="name"
                         placeholder="Your Name"
+                        value={formdata.name}
+                        onChange={(e) => handleChange("name", e)}
                         className="rounded-3"
                       />
                     </FloatingLabel>
@@ -82,7 +157,10 @@ const Booking = () => {
                     >
                       <Form.Control
                         type="email"
+                        name="email"
                         placeholder="Email Address"
+                        value={formdata.email}
+                        onChange={(e) => handleChange("email", e)}
                         className="rounded-3"
                       />
                     </FloatingLabel>
@@ -95,7 +173,10 @@ const Booking = () => {
                     >
                       <Form.Control
                         type="tel"
+                        name="phone"
                         placeholder="Mobile Number"
+                        value={formdata.phone}
+                        onChange={(e) => handleChange("phone", e)}
                         className="rounded-3"
                       />
                     </FloatingLabel>
@@ -103,13 +184,16 @@ const Booking = () => {
 
                   <Col md={6}>
                     <FloatingLabel
-                      controlId="floatingPersons"
-                      label="Number of Persons"
+                      controlId="Travelers"
+                      label="Number of Travelers"
                     >
                       <Form.Control
                         type="number"
+                        name="Travelers"
                         min="1"
-                        placeholder="Number of Persons"
+                        placeholder="Number of Travelers"
+                        value={formdata.Travelers}
+                        onChange={(e) => handleChange("Travelers", e)}
                         className="rounded-3"
                       />
                     </FloatingLabel>
@@ -118,7 +202,10 @@ const Booking = () => {
                     <FloatingLabel controlId="floatingPersons" label="Date">
                       <Form.Control
                         type="Date"
+                        name="Date"
                         placeholder="Date"
+                        value={formdata.Date}
+                        onChange={(e) => handleChange("Date", e)}
                         className="rounded-3"
                       />
                     </FloatingLabel>
@@ -130,7 +217,9 @@ const Booking = () => {
                     >
                       <Form.Control
                         type="number"
+                        name="total"
                         placeholder="Grand Total"
+                        value={total}
                         readOnly
                         className="rounded-3"
                       />
@@ -143,7 +232,10 @@ const Booking = () => {
                     >
                       <Form.Control
                         as="textarea"
+                        name="textarea"
                         placeholder="request"
+                        value={formdata.textarea}
+                        onChange={(e) => handleChange("textarea", e)}
                         style={{ height: "100px" }}
                       />
                     </FloatingLabel>

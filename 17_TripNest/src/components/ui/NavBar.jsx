@@ -37,6 +37,9 @@ function NavbarComponents() {
               Trips
             </Nav.Link>
 
+            <Nav.Link as={NavLink} to={"/my-bookings"}>
+              my-bookings
+            </Nav.Link>
             {user ? (
               <Button
                 variant="outline-danger"
