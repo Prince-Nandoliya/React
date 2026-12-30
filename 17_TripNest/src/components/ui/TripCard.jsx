@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { FaLocationDot, FaClock, FaStar, FaArrowRight } from "react-icons/fa6";
+import defaultFallback from "../../assets/images/trip-fallback.svg";
 
 const formatPrice = (price) => {
   const num = Number(price);
@@ -7,20 +8,26 @@ const formatPrice = (price) => {
   return `₹${num.toLocaleString("en-IN")}`;
 };
 
-const TripCard = ({ trip, fallbackImage }) => {
+const TripCard = ({ trip, fallbackImage = defaultFallback }) => {
   if (!trip) return null;
 
   const detailPath = `/trips/${trip._id}`;
+  const mainImage =
+    Array.isArray(trip.images) && trip.images[0]
+      ? trip.images[0]
+      : fallbackImage;
 
   return (
     <article className="tn-trip-card">
       <div className="tn-trip-card__media">
         <img
-          src={trip.image || fallbackImage}
-          alt={trip.name}
+          src={mainImage}
+          alt={`${trip.name} — ${trip.destination || "Destination"}`}
           loading="lazy"
+          referrerPolicy="no-referrer"
           className="tn-trip-card__img"
           onError={(e) => {
+            e.currentTarget.onerror = null;
             if (fallbackImage && e.currentTarget.src !== fallbackImage) {
               e.currentTarget.src = fallbackImage;
             }

@@ -23,6 +23,7 @@ import maldivesImg from "../../assets/images/dest_maldives.jpg";
 import santoriniImg from "../../assets/images/dest_santorini.jpg";
 import swissImg from "../../assets/images/dest_swiss_alps.jpg";
 import baliImg from "../../assets/images/dest_bali.jpg";
+import fallbackImg from "../../assets/images/trip-fallback.svg";
 
 const POPULAR_DESTINATIONS = [
   {
@@ -357,7 +358,7 @@ const Home = () => {
               <Row xs={1} md={2} lg={3} className="g-4">
                 {featuredTrips.map((trip) => (
                   <Col key={trip._id}>
-                    <TripCard trip={trip} fallbackImage={maldivesImg} />
+                    <TripCard trip={trip} fallbackImage={fallbackImg} />
                   </Col>
                 ))}
               </Row>

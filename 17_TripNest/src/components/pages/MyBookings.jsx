@@ -22,7 +22,7 @@ import {
 import { getMyBookings, cancelBooking } from "../api/Trips";
 import { authContext } from "../../context/AuthContext";
 import Loading from "../ui/Loding";
-import fallbackImg from "../../assets/images/dest_bali.jpg";
+import fallbackImg from "../../assets/images/trip-fallback.svg";
 
 const formatPrice = (price) => {
   const num = Number(price || 0);
@@ -192,11 +192,18 @@ const MyBookings = () => {
                     <Card className="border-0 shadow-sm rounded-4 overflow-hidden h-100">
                       <div style={{ aspectRatio: "16 / 10", overflow: "hidden" }}>
                         <img
-                          src={booking.tripId?.image || fallbackImg}
+                          src={
+                            Array.isArray(booking.tripId?.images) &&
+                            booking.tripId.images[0]
+                              ? booking.tripId.images[0]
+                              : fallbackImg
+                          }
                           alt={booking.tripId?.name || "Trip"}
                           loading="lazy"
+                          referrerPolicy="no-referrer"
                           className="w-100 h-100 object-fit-cover"
                           onError={(e) => {
+                            e.currentTarget.onerror = null;
                             if (e.currentTarget.src !== fallbackImg) {
                               e.currentTarget.src = fallbackImg;
                             }

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="TripNest destination placeholder">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1628"/>
+      <stop offset="55%" stop-color="#13233d"/>
+      <stop offset="100%" stop-color="#192d4d"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.18"/>
+      <stop offset="60%" stop-color="#d4af63" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#0b1628" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ebd299"/>
+      <stop offset="100%" stop-color="#b68b40"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <rect width="800" height="600" fill="url(#glow)"/>
+  <!-- Subtle mountain horizon silhouette -->
+  <path d="M0 450 L150 350 L260 410 L400 290 L530 390 L660 320 L800 420 L800 600 L0 600 Z" fill="#0e1d35" opacity="0.75"/>
+  <path d="M0 490 L190 410 L350 470 L500 380 L670 450 L800 410 L800 600 L0 600 Z" fill="#091322" opacity="0.85"/>
+  <!-- Minimalist Compass Emblem -->
+  <g transform="translate(400,245)">
+    <circle r="54" fill="none" stroke="url(#gold)" stroke-width="2" opacity="0.75"/>
+    <circle r="44" fill="none" stroke="#38bdf8" stroke-width="1" opacity="0.35"/>
+    <polygon points="0,-34 9,0 0,34 -9,0" fill="url(#gold)" opacity="0.9"/>
+    <polygon points="-34,0 0,-9 34,0 0,9" fill="#38bdf8" opacity="0.45"/>
+    <circle r="5" fill="#0b1628" stroke="#ebd299" stroke-width="2"/>
+  </g>
+  <text x="400" y="345" text-anchor="middle" fill="#ebd299" font-family="Georgia, serif" font-size="28" font-weight="700" letter-spacing="6">TRIPNEST</text>
+  <text x="400" y="376" text-anchor="middle" fill="#94a3b8" font-family="system-ui, -apple-system, sans-serif" font-size="14" letter-spacing="2">IMAGE UNAVAILABLE</text>
+</svg>

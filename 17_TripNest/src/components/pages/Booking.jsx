@@ -23,7 +23,7 @@ import {
 import { getTripById, addBooking } from "../api/Trips";
 import { authContext } from "../../context/AuthContext";
 import Loading from "../ui/Loding";
-import fallbackImg from "../../assets/images/dest_maldives.jpg";
+import fallbackImg from "../../assets/images/trip-fallback.svg";
 
 const formatPrice = (price) => {
   const num = Number(price);
@@ -40,7 +40,7 @@ const Booking = () => {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
-  const [successMsg, setSuccessMsg] = useState("");
+  const [feedback, setFeedback] = useState({ variant: "success", text: "" });
 
   const [formdata, Setformdata] = useState({
     name: null,
@@ -65,7 +65,7 @@ const Booking = () => {
 
   const adjustTravelers = (delta) => {
     Setformdata((prev) => {
-      const next = Math.max(1, (Number(prev.Travelers) || 1) + delta);
+      const next = Math.min(20, Math.max(1, (Number(prev.Travelers) || 1) + delta));
       return { ...prev, Travelers: String(next) };
     });
   };
@@ -73,7 +73,7 @@ const Booking = () => {
   const handlesubmit = async (e) => {
     e.preventDefault();
     setErrorMsg("");
-    setSuccessMsg("");
+    setFeedback({ variant: "success", text: "" });
 
     if (!user) {
       navigate("/login", { state: { from: `/Booking/${id}` } });
@@ -86,20 +86,23 @@ const Booking = () => {
       const bookingData = {
         userId: user.uid,
         tripId: id,
-        name: nameValue,
-        email: emailValue,
-        mobile: formdata.phone,
+        name: nameValue.trim(),
+        email: emailValue.trim().toLowerCase(),
+        mobile: formdata.phone.trim(),
         persons: Number(formdata.Travelers),
         travelDate: formdata.Date,
-        description: formdata.textarea,
+        description: formdata.textarea.trim(),
       };
 
-      const result = await addBooking(bookingData);
-      setSuccessMsg(result.message || "Booking confirmed! Redirecting to My Bookings...");
+      await addBooking(bookingData);
+      setFeedback({
+        variant: "success",
+        text: "Your booking has been confirmed successfully!",
+      });
 
       setTimeout(() => {
         navigate("/my-bookings");
-      }, 900);
+      }, 1800);
     } catch (error) {
       setErrorMsg(error.message || "Could not complete your booking. Please try again.");
     } finally {
@@ -194,14 +197,14 @@ const Booking = () => {
                   </Alert>
                 )}
 
-                {successMsg && (
+                {feedback.text && (
                   <Alert
-                    variant="success"
+                    variant={feedback.variant}
                     className="rounded-3 d-flex align-items-center gap-2"
                     role="status"
                   >
                     <FaCheck />
-                    <span>{successMsg}</span>
+                    <span>{feedback.text}</span>
                   </Alert>
                 )}
 
@@ -314,6 +317,7 @@ const Booking = () => {
                             type="number"
                             name="Travelers"
                             min="1"
+                            max="20"
                             required
                             value={formdata.Travelers}
                             onChange={(e) => handleChange("Travelers", e)}
@@ -326,6 +330,7 @@ const Booking = () => {
                             className="rounded-3 d-flex align-items-center justify-content-center"
                             style={{ width: 48, height: 48 }}
                             onClick={() => adjustTravelers(1)}
+                            disabled={travelersCount >= 20}
                             aria-label="Increase number of travelers"
                           >
                             <FaPlus size={12} />
@@ -358,7 +363,7 @@ const Booking = () => {
                     <Col md={12} className="pt-2">
                       <Button
                         type="submit"
-                        disabled={submitting || Boolean(successMsg)}
+                        disabled={submitting || Boolean(feedback.text)}
                         className="btn-tn-gold w-100 rounded-pill py-3 fs-6 d-inline-flex align-items-center justify-content-center gap-2"
                       >
                         {submitting ? (
@@ -384,10 +389,16 @@ const Booking = () => {
               >
                 <div style={{ aspectRatio: "16 / 10", overflow: "hidden" }}>
                   <img
-                    src={trip.image || fallbackImg}
+                    src={
+                      Array.isArray(trip.images) && trip.images[0]
+                        ? trip.images[0]
+                        : fallbackImg
+                    }
                     alt={trip.name}
+                    referrerPolicy="no-referrer"
                     className="w-100 h-100 object-fit-cover"
                     onError={(e) => {
+                      e.currentTarget.onerror = null;
                       if (e.currentTarget.src !== fallbackImg) {
                         e.currentTarget.src = fallbackImg;
                       }

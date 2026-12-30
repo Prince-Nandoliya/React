@@ -26,7 +26,7 @@ import {
   FaHeadset,
 } from "react-icons/fa6";
 import Loading from "../ui/Loding";
-import fallbackImg from "../../assets/images/dest_santorini.jpg";
+import fallbackImg from "../../assets/images/trip-fallback.svg";
 
 const formatPrice = (price) => {
   const num = Number(price);
@@ -92,14 +92,21 @@ const TripsDetails = () => {
     );
   }
 
-  const gallery = Array.isArray(trip.images) && trip.images.length > 0
-    ? trip.images
-    : [trip.image || fallbackImg];
+  const mainImage =
+    Array.isArray(trip.images) && trip.images[0]
+      ? trip.images[0]
+      : fallbackImg;
+  const gallery =
+    Array.isArray(trip.gallery) && trip.gallery.length > 0
+      ? trip.gallery
+      : Array.isArray(trip.images) && trip.images.length > 0
+      ? trip.images
+      : [];
   const highlights = Array.isArray(trip.highlights) ? trip.highlights : [];
   const itinerary = Array.isArray(trip.itinerary) ? trip.itinerary : [];
   const inclusions = Array.isArray(trip.inclusions) ? trip.inclusions : [];
   const exclusions = Array.isArray(trip.exclusions) ? trip.exclusions : [];
-  const heroImage = img || trip.image || fallbackImg;
+  const heroImage = img || mainImage;
 
   return (
     <>
@@ -107,10 +114,12 @@ const TripsDetails = () => {
       <section className="tn-detail-hero">
         <img
           src={heroImage}
-          alt={trip.name}
+          alt={`${trip.name} — ${trip.destination || "Destination"}`}
           fetchPriority="high"
+          referrerPolicy="no-referrer"
           className="tn-detail-hero__img"
           onError={(e) => {
+            e.currentTarget.onerror = null;
             if (e.currentTarget.src !== fallbackImg) {
               e.currentTarget.src = fallbackImg;
             }
@@ -181,29 +190,49 @@ const TripsDetails = () => {
       {/* Main Content */}
       <section className="py-5">
         <Container>
-          {/* Interactive Gallery Strip */}
-          {gallery.length > 1 && (
-            <Row className="g-3 mb-5">
-              {gallery.map((image, index) => {
-                const isActive = (img || trip.image) === image;
-                return (
-                  <Col xs={6} sm={4} md={3} lg={2} key={index}>
-                    <button
-                      type="button"
-                      className={`tn-thumb-btn ${isActive ? "is-active" : ""}`}
-                      onClick={() => setImg(image)}
-                      aria-label={`View photo ${index + 1} of ${trip.name}`}
-                    >
-                      <img
-                        src={image}
-                        alt={`${trip.name} view ${index + 1}`}
-                        loading="lazy"
-                      />
-                    </button>
-                  </Col>
-                );
-              })}
-            </Row>
+          {/* Interactive Destination Gallery (from trip.gallery) */}
+          {gallery.length > 0 && (
+            <div className="mb-5">
+              <div className="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-3">
+                <div>
+                  <span className="tn-eyebrow d-block mb-1">Destination Gallery</span>
+                  <h2 className="font-display fw-bold h4 text-navy mb-0">
+                    Explore {trip.destination || trip.name}
+                  </h2>
+                </div>
+                <span className="text-tn-muted small">
+                  Click any photo to preview in the banner
+                </span>
+              </div>
+              <Row className="g-3">
+                {gallery.map((image, index) => {
+                  const isActive = heroImage === image;
+                  return (
+                    <Col xs={6} md={3} key={`${image}-${index}`}>
+                      <button
+                        type="button"
+                        className={`tn-thumb-btn ${isActive ? "is-active" : ""}`}
+                        onClick={() => setImg(image)}
+                        aria-label={`View gallery photo ${index + 1} of ${trip.destination || trip.name}`}
+                      >
+                        <img
+                          src={image}
+                          alt={`${trip.destination || trip.name} gallery photo ${index + 1}`}
+                          loading="lazy"
+                          referrerPolicy="no-referrer"
+                          onError={(e) => {
+                            e.currentTarget.onerror = null;
+                            if (e.currentTarget.src !== fallbackImg) {
+                              e.currentTarget.src = fallbackImg;
+                            }
+                          }}
+                        />
+                      </button>
+                    </Col>
+                  );
+                })}
+              </Row>
+            </div>
           )}
 
           <Row className="g-4 g-lg-5">

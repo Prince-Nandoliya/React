@@ -18,7 +18,7 @@ import {
 import { getAllTrips } from "../api/Trips";
 import TripCard from "../ui/TripCard";
 import Loading from "../ui/Loding";
-import fallbackImg from "../../assets/images/dest_maldives.jpg";
+import fallbackImg from "../../assets/images/trip-fallback.svg";
 
 const Trips = () => {
   const [searchParams, setSearchParams] = useSearchParams();
